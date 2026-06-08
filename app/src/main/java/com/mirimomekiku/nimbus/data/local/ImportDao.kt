@@ -23,4 +23,10 @@ interface ImportDao {
 
     @Query("DELETE FROM imported_games WHERE id = :id")
     suspend fun removeGameById(id: String)
+
+    @Query("SELECT * FROM imported_games WHERE id = :id")
+    suspend fun getGameById(id: String): ImportedGameEntity?
+
+    @Query("UPDATE imported_games SET displayOrderWeight = :weight WHERE id = :id")
+    suspend fun updateDisplayOrderWeight(id: String, weight: Int)
 }

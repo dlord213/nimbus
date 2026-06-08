@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,6 +24,9 @@ import com.mirimomekiku.nimbus.ui.screens.GameCard
 import com.mirimomekiku.nimbus.ui.theme.WiiBlue
 import com.mirimomekiku.nimbus.ui.theme.WiiNavyMid
 import com.mirimomekiku.nimbus.ui.theme.WiiTextLight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.AccessTime
 
 @Composable
 fun TopShelfComponent(
@@ -46,7 +50,7 @@ fun TopShelfComponent(
         if (favoriteGames.isNotEmpty()) {
             ShelfRow(
                 label = "Favorites",
-                emoji = "⭐",
+                icon = Icons.Rounded.Star,
                 accentColor = WiiBlue,
                 games = favoriteGames,
                 settings = settings,
@@ -57,7 +61,7 @@ fun TopShelfComponent(
         if (recentGames.isNotEmpty()) {
             ShelfRow(
                 label = "Recently Played",
-                emoji = "⏱",
+                icon = Icons.Rounded.AccessTime,
                 accentColor = Color(0xFF9B87F5),
                 games = recentGames,
                 settings = settings,
@@ -71,7 +75,7 @@ fun TopShelfComponent(
 @Composable
 private fun ShelfRow(
     label: String,
-    emoji: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     accentColor: Color,
     games: List<GameApp>,
     settings: LauncherSettings,
@@ -98,7 +102,12 @@ private fun ShelfRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Text(text = emoji, fontSize = 12.sp)
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(12.dp)
+                    )
                     Text(
                         text = label.uppercase(),
                         color = WiiTextLight,
@@ -138,3 +147,4 @@ private fun ShelfRow(
         }
     }
 }
+

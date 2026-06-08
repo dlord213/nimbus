@@ -12,5 +12,6 @@ data class GameApp(
     val targetEmulatorPackage: String? = null,
     val romFilePath: String? = null,
     val customIconPath: String? = null,
-    val isAutoDetectedEmulator: Boolean = false
+    val isAutoDetectedEmulator: Boolean = false,
+    val displayOrderWeight: Int = 0
 )

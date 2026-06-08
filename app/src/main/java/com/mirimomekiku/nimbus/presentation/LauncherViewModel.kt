@@ -7,6 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.mirimomekiku.nimbus.core.data.model.ControllerLayoutSetting
 import com.mirimomekiku.nimbus.core.data.model.DrawerStyleSetting
 import com.mirimomekiku.nimbus.core.data.model.IconShapeSetting
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.mirimomekiku.nimbus.core.data.model.ColorPackSetting
 import com.mirimomekiku.nimbus.core.data.model.LauncherSettings
 import com.mirimomekiku.nimbus.core.data.repository.PreferencesRepository
 import com.mirimomekiku.nimbus.core.sound.AudioManager
@@ -50,8 +55,15 @@ class LauncherViewModel @Inject constructor(
     private val userProfileDao: UserProfileDao,
     private val collectionDao: CollectionDao,
     private val retroAchievementsRepository: RetroAchievementsRepository,
-    val audioManager: AudioManager
+    val audioManager: AudioManager,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
+
+    private val refreshTrigger = MutableStateFlow(0)
+
+    fun refreshGames() {
+        refreshTrigger.value += 1
+    }
 
     val settings: StateFlow<LauncherSettings> = preferencesRepository.launcherSettingsFlow
         .stateIn(
@@ -71,8 +83,27 @@ class LauncherViewModel @Inject constructor(
             )
         )
 
-    val games: StateFlow<List<GameApp>> = gameFetchUseCase.execute()
+    val games: StateFlow<List<GameApp>> = refreshTrigger
+        .flatMapLatest { gameFetchUseCase.execute() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val packageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action
+            if (action == Intent.ACTION_PACKAGE_ADDED || action == Intent.ACTION_PACKAGE_REMOVED) {
+                refreshGames()
+            }
+        }
+    }
+
+    init {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addDataScheme("package")
+        }
+        context.registerReceiver(packageReceiver, filter)
+    }
 
     val importableApps: StateFlow<List<ImportableApp>> = importDao.getAllImportedGames()
         .map { importedList ->
@@ -209,6 +240,11 @@ class LauncherViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         audioManager.release()
+        try {
+            context.unregisterReceiver(packageReceiver)
+        } catch (e: Exception) {
+            // Ignore
+        }
     }
 
     fun showImportDialog() {
@@ -411,6 +447,36 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             val current = settings.value.darkMode
             preferencesRepository.updateDarkMode(!current)
+        }
+    }
+
+    fun updateColorPack(setting: ColorPackSetting) {
+        viewModelScope.launch {
+            preferencesRepository.updateColorPack(setting)
+        }
+    }
+
+    fun adjustGameWeight(gameId: String, delta: Int) {
+        viewModelScope.launch {
+            val existing = importDao.getGameById(gameId)
+            if (existing != null) {
+                val newWeight = existing.displayOrderWeight + delta
+                importDao.updateDisplayOrderWeight(gameId, newWeight)
+            } else {
+                val gameApp = games.value.find { it.id == gameId } ?: return@launch
+                val newEntity = ImportedGameEntity(
+                    id = gameApp.id,
+                    packageName = gameApp.packageName,
+                    customTitle = gameApp.title,
+                    isEmulatorShortcut = gameApp.isEmulatorShortcut,
+                    targetEmulatorPackage = gameApp.targetEmulatorPackage,
+                    romFilePath = gameApp.romFilePath,
+                    customIconPath = gameApp.customIconPath,
+                    addedTimestamp = System.currentTimeMillis(),
+                    displayOrderWeight = delta
+                )
+                importDao.insertGame(newEntity)
+            }
         }
     }
 

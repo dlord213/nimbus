@@ -54,7 +54,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation("com.composables:icons-lucide-android:2.2.1")
+    implementation("androidx.compose.material:material-icons-extended")
 
     // Hilt DI
     implementation(libs.hilt.android)

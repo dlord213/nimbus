@@ -10,21 +10,52 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Cyclone
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Rocket
+import androidx.compose.material.icons.rounded.SentimentSatisfied
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,7 +124,12 @@ fun OnboardingScreen(
                             .background(WiiBlue, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("🌀", fontSize = 18.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.Cyclone,
+                            contentDescription = "Nimbus Logo",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                     Column {
                         Text(
@@ -183,7 +219,18 @@ fun OnboardingScreen(
                             .padding(12.dp)
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("💡 Tip", color = WiiBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lightbulb,
+                                    contentDescription = null,
+                                    tint = WiiBlue,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Text("Tip", color = WiiBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
                             Text(
                                 text = "You can change these settings anytime from System Settings.",
                                 color = Color.White.copy(alpha = 0.6f),
@@ -339,7 +386,7 @@ private fun StepCard(
 }
 
 @Composable
-private fun StepHeading(title: String, subtitle: String, emoji: String) {
+private fun StepHeading(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -354,7 +401,12 @@ private fun StepHeading(title: String, subtitle: String, emoji: String) {
                 .border(2.dp, WiiBlue.copy(alpha = 0.3f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text(emoji, fontSize = 28.sp)
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = WiiBlue,
+                modifier = Modifier.size(28.dp)
+            )
         }
         Text(
             text = title,
@@ -433,7 +485,7 @@ private fun StepOneContent(
         StepHeading(
             title = "Display & Scale",
             subtitle = "Choose how large the UI appears on your display.",
-            emoji = "🖥️"
+             icon = Icons.Rounded.Tv
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -516,7 +568,7 @@ private fun StepTwoContent(
         StepHeading(
             title = "Profile Setup",
             subtitle = "Choose your display name and pick an avatar.",
-            emoji = "👤"
+             icon = Icons.Rounded.Person
         )
 
         Column(
@@ -628,7 +680,7 @@ private fun StepThreeContent(
         StepHeading(
             title = "All Set!",
             subtitle = "Review your setup below and hit Start to enter the launcher.",
-            emoji = "🎉"
+             icon = Icons.Rounded.AutoAwesome
         )
 
         // Summary card
@@ -701,7 +753,7 @@ private fun StepThreeContent(
                 WiiBackButton(onClick = onBack)
             }
             Box(modifier = Modifier.weight(2f)) {
-                WiiNextButton("🚀  Start Launcher", onClick = onFinish)
+                WiiNextButton("Start Launcher", onClick = onFinish)
             }
         }
     }
@@ -709,14 +761,14 @@ private fun StepThreeContent(
 
 @Composable
 fun OnboardingAvatarImage(preset: String, size: Dp, modifier: Modifier = Modifier) {
-    val (emoji, bg) = when (preset) {
-        "preset_1" -> Pair("👨‍🚀", Brush.linearGradient(listOf(Color(0xFFE0F7FA), Color(0xFF00ACC1))))
-        "preset_2" -> Pair("🧙‍♂️", Brush.linearGradient(listOf(Color(0xFFEDE7F6), Color(0xFF5E35B1))))
-        "preset_3" -> Pair("🛸", Brush.linearGradient(listOf(Color(0xFFE8F5E9), Color(0xFF43A047))))
-        "preset_4" -> Pair("🐱", Brush.linearGradient(listOf(Color(0xFFFFF3E0), Color(0xFFFB8C00))))
-        "preset_5" -> Pair("🦊", Brush.linearGradient(listOf(Color(0xFFFBE9E7), Color(0xFFE53935))))
-        "preset_6" -> Pair("🌟", Brush.linearGradient(listOf(Color(0xFFFFFDE7), Color(0xFFFDD835))))
-        else -> Pair("👤", Brush.linearGradient(listOf(Color.LightGray, Color.DarkGray)))
+    val (icon, bg) = when (preset) {
+        "preset_1" -> Pair(Icons.Rounded.Rocket, Brush.linearGradient(listOf(Color(0xFFE0F7FA), Color(0xFF00ACC1))))
+        "preset_2" -> Pair(Icons.Rounded.AutoFixHigh, Brush.linearGradient(listOf(Color(0xFFEDE7F6), Color(0xFF5E35B1))))
+        "preset_3" -> Pair(Icons.Rounded.Public, Brush.linearGradient(listOf(Color(0xFFE8F5E9), Color(0xFF43A047))))
+        "preset_4" -> Pair(Icons.Rounded.Pets, Brush.linearGradient(listOf(Color(0xFFFFF3E0), Color(0xFFFB8C00))))
+        "preset_5" -> Pair(Icons.Rounded.SentimentSatisfied, Brush.linearGradient(listOf(Color(0xFFFBE9E7), Color(0xFFE53935))))
+        "preset_6" -> Pair(Icons.Rounded.Star, Brush.linearGradient(listOf(Color(0xFFFFFDE7), Color(0xFFFDD835))))
+        else -> Pair(Icons.Rounded.Person, Brush.linearGradient(listOf(Color.LightGray, Color.DarkGray)))
     }
     Box(
         modifier = modifier
@@ -726,6 +778,11 @@ fun OnboardingAvatarImage(preset: String, size: Dp, modifier: Modifier = Modifie
             .shadow(6.dp, RoundedCornerShape(20.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = emoji, fontSize = (size.value * 0.5f).sp)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(size * 0.5f)
+        )
     }
 }

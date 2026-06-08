@@ -1,25 +1,56 @@
 package com.mirimomekiku.nimbus.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Rocket
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.SentimentSatisfied
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -30,8 +61,17 @@ import com.mirimomekiku.nimbus.data.local.UserProfileEntity
 import com.mirimomekiku.nimbus.presentation.LauncherViewModel
 import com.mirimomekiku.nimbus.ui.components.ControllerInputLegend
 import com.mirimomekiku.nimbus.ui.components.GameItemContainer
-import com.mirimomekiku.nimbus.ui.theme.*
-import com.composables.icons.lucide.*
+import com.mirimomekiku.nimbus.ui.theme.WiiBlue
+import com.mirimomekiku.nimbus.ui.theme.WiiBlueLight
+import com.mirimomekiku.nimbus.ui.theme.WiiCardBorder
+import com.mirimomekiku.nimbus.ui.theme.WiiGold
+import com.mirimomekiku.nimbus.ui.theme.WiiNavy
+import com.mirimomekiku.nimbus.ui.theme.WiiNavyCard
+import com.mirimomekiku.nimbus.ui.theme.WiiNavyMid
+import com.mirimomekiku.nimbus.ui.theme.WiiTextDim
+import com.mirimomekiku.nimbus.ui.theme.WiiTextLight
+import com.mirimomekiku.nimbus.ui.theme.WiiTextPrimary
+import com.mirimomekiku.nimbus.ui.theme.WiiTextSecondary
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -110,7 +150,7 @@ fun UserProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
-                                imageVector = Lucide.User,
+                                imageVector = Icons.Rounded.Person,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
@@ -126,14 +166,14 @@ fun UserProfileScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ProfileTabChip(
                                 label = "Trophies",
-                                icon = Lucide.Trophy,
+                                icon = Icons.Rounded.EmojiEvents,
                                 isSelected = selectedTab == ProfileTab.TROPHIES,
                                 onClick = { selectedTab = ProfileTab.TROPHIES },
                                 viewModel = viewModel
                             )
                             ProfileTabChip(
                                 label = "Settings",
-                                icon = Lucide.Settings,
+                                icon = Icons.Rounded.Settings,
                                 isSelected = selectedTab == ProfileTab.SETTINGS,
                                 onClick = { selectedTab = ProfileTab.SETTINGS },
                                 viewModel = viewModel
@@ -147,7 +187,7 @@ fun UserProfileScreen(
                     ) {
                         Text(timeString, color = WiiBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Icon(
-                            imageVector = Lucide.Wifi,
+                            imageVector = Icons.Rounded.Wifi,
                             contentDescription = null,
                             tint = WiiBlue,
                             modifier = Modifier.size(16.dp)
@@ -232,7 +272,7 @@ fun UserProfileScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Lucide.Trophy,
+                                    imageVector = Icons.Rounded.EmojiEvents,
                                     contentDescription = null,
                                     tint = if (hasRA) Color(0xFF6D4C00) else Color(0xFF757575),
                                     modifier = Modifier.size(12.dp)
@@ -287,7 +327,7 @@ fun UserProfileScreen(
                         modifier = Modifier.padding(horizontal = 12.dp)
                     ) {
                         Icon(
-                            imageVector = Lucide.Pencil,
+                            imageVector = Icons.Rounded.Edit,
                             contentDescription = null,
                             tint = WiiTextPrimary,
                             modifier = Modifier.size(14.dp)
@@ -307,7 +347,7 @@ fun UserProfileScreen(
                             modifier = Modifier.padding(horizontal = 12.dp)
                         ) {
                             Icon(
-                                imageVector = Lucide.ArrowLeft,
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = null,
                                 tint = WiiTextPrimary,
                                 modifier = Modifier.size(14.dp)
@@ -341,7 +381,7 @@ private fun TrophiesPanel(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
-                imageVector = Lucide.Trophy,
+                imageVector = Icons.Rounded.EmojiEvents,
                 contentDescription = null,
                 tint = WiiBlue,
                 modifier = Modifier.size(72.dp)
@@ -373,7 +413,7 @@ private fun TrophiesPanel(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Lucide.Settings,
+                        imageVector = Icons.Rounded.Settings,
                         contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(16.dp)
@@ -484,13 +524,13 @@ fun ProfileTabChip(
 @Composable
 fun AvatarImage(preset: String, size: Dp, modifier: Modifier = Modifier) {
     val (icon, bg) = when (preset) {
-        "preset_1" -> Pair(Lucide.Rocket, Brush.linearGradient(listOf(Color(0xFFE0F7FA), Color(0xFF00ACC1))))
-        "preset_2" -> Pair(Lucide.Wand, Brush.linearGradient(listOf(Color(0xFFEDE7F6), Color(0xFF5E35B1))))
-        "preset_3" -> Pair(Lucide.Orbit, Brush.linearGradient(listOf(Color(0xFFE8F5E9), Color(0xFF43A047))))
-        "preset_4" -> Pair(Lucide.Cat, Brush.linearGradient(listOf(Color(0xFFFFF3E0), Color(0xFFFB8C00))))
-        "preset_5" -> Pair(Lucide.Smile, Brush.linearGradient(listOf(Color(0xFFFBE9E7), Color(0xFFE53935))))
-        "preset_6" -> Pair(Lucide.Star, Brush.linearGradient(listOf(Color(0xFFFFFDE7), Color(0xFFFDD835))))
-        else       -> Pair(Lucide.User, Brush.linearGradient(listOf(Color.LightGray, Color.DarkGray)))
+        "preset_1" -> Pair(Icons.Rounded.Rocket, Brush.linearGradient(listOf(Color(0xFFE0F7FA), Color(0xFF00ACC1))))
+        "preset_2" -> Pair(Icons.Rounded.AutoFixHigh, Brush.linearGradient(listOf(Color(0xFFEDE7F6), Color(0xFF5E35B1))))
+        "preset_3" -> Pair(Icons.Rounded.Public, Brush.linearGradient(listOf(Color(0xFFE8F5E9), Color(0xFF43A047))))
+        "preset_4" -> Pair(Icons.Rounded.Pets, Brush.linearGradient(listOf(Color(0xFFFFF3E0), Color(0xFFFB8C00))))
+        "preset_5" -> Pair(Icons.Rounded.SentimentSatisfied, Brush.linearGradient(listOf(Color(0xFFFBE9E7), Color(0xFFE53935))))
+        "preset_6" -> Pair(Icons.Rounded.Star, Brush.linearGradient(listOf(Color(0xFFFFFDE7), Color(0xFFFDD835))))
+        else       -> Pair(Icons.Rounded.Person, Brush.linearGradient(listOf(Color.LightGray, Color.DarkGray)))
     }
     Box(
         modifier = modifier
@@ -550,7 +590,7 @@ fun TrophyGameCard(title: String, achievements: GameAchievementSummaryEntity) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (isComplete) Lucide.Trophy else Lucide.Award,
+                    imageVector = if (isComplete) Icons.Rounded.EmojiEvents else Icons.Rounded.WorkspacePremium,
                     contentDescription = null,
                     tint = if (isComplete) Color(0xFFD4AF37) else WiiBlue,
                     modifier = Modifier.size(24.dp)
@@ -714,7 +754,7 @@ fun ProfileSettingsTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Lucide.Save,
+                    imageVector = Icons.Rounded.Save,
                     contentDescription = null,
                     tint = Color.White,
                     modifier = Modifier.size(16.dp)

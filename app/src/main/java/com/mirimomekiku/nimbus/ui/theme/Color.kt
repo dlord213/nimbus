@@ -1,5 +1,6 @@
 package com.mirimomekiku.nimbus.ui.theme
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // ─── Legacy tokens (kept for build compatibility) ───────────────────────────
@@ -9,37 +10,38 @@ val Pink80           = Color(0xFFEFB8C8)
 val Purple40         = Color(0xFF6650a4)
 val PurpleGrey40     = Color(0xFF625b71)
 val Pink40           = Color(0xFF7D5260)
-val TechnoWhiteShell = Color(0xFFF3F4F7)
-val TechnoPureWhite  = Color(0xFFFFFFFF)
-val TechnoSlateText  = Color(0xFF2C3E50)
-val TechnoSkyAccent  = Color(0xFF00A2FF)
-val TechnoShadow     = Color(0x1F000000)
+
+val TechnoWhiteShell: Color @Composable get() = NimbusTheme.colors.technoWhiteShell
+val TechnoPureWhite: Color @Composable get() = NimbusTheme.colors.technoPureWhite
+val TechnoSlateText: Color @Composable get() = NimbusTheme.colors.technoSlateText
+val TechnoSkyAccent: Color @Composable get() = NimbusTheme.colors.technoSkyAccent
+val TechnoShadow: Color @Composable get() = NimbusTheme.colors.technoShadow
 
 // ─── Wii U / Frutiger Aero palette ─────────────────────────────────────────
 
 // Blues
-val WiiBlue          = Color(0xFF00ADEF)   // Primary interactive — Wii U signature blue
-val WiiBlueLight     = Color(0xFF4DD2FF)   // Highlight / hover shimmer
-val WiiBlueDeep      = Color(0xFF0076B5)   // Pressed / active states
-val WiiBlueGlow      = Color(0x3300ADEF)   // Focus ring glow (translucent)
+val WiiBlue: Color @Composable get() = NimbusTheme.colors.wiiBlue
+val WiiBlueLight: Color @Composable get() = NimbusTheme.colors.wiiBlueLight
+val WiiBlueDeep: Color @Composable get() = NimbusTheme.colors.wiiBlueDeep
+val WiiBlueGlow: Color @Composable get() = NimbusTheme.colors.wiiBlueGlow
 
 // Backgrounds — Light mode (Wii U)
-val WiiPanelLight    = Color(0xFFF5F8FC)   // Main content area
-val WiiShellLight    = Color(0xFFEEF2F7)   // Outer shell / screen edge
-val WiiCardLight     = Color(0xFFFFFFFF)   // Card / tile surfaces
-val WiiCardBorder    = Color(0xFFDDE3EA)   // Card divider / border
+val WiiPanelLight: Color @Composable get() = NimbusTheme.colors.wiiPanelLight
+val WiiShellLight: Color @Composable get() = NimbusTheme.colors.wiiShellLight
+val WiiCardLight: Color @Composable get() = NimbusTheme.colors.wiiCardLight
+val WiiCardBorder: Color @Composable get() = NimbusTheme.colors.wiiCardBorder
 
 // Backgrounds — Dark mode (GamePad)
-val WiiNavy          = Color(0xFF001A3D)   // GamePad deep background
-val WiiNavyMid       = Color(0xFF002D5C)   // Sidebar panels
-val WiiNavyCard      = Color(0xFF0A2447)   // Dark card surface
-val WiiNavyBorder    = Color(0xFF1A3A6B)   // Dark border
+val WiiNavy: Color @Composable get() = NimbusTheme.colors.wiiNavy
+val WiiNavyMid: Color @Composable get() = NimbusTheme.colors.wiiNavyMid
+val WiiNavyCard: Color @Composable get() = NimbusTheme.colors.wiiNavyCard
+val WiiNavyBorder: Color @Composable get() = NimbusTheme.colors.wiiNavyBorder
 
 // Text
-val WiiTextPrimary   = Color(0xFF1A2340)   // Headlines on light bg
-val WiiTextSecondary = Color(0xFF78909C)   // Subtitles / captions on light bg
-val WiiTextLight     = Color(0xFFFFFFFF)   // Text on dark panels
-val WiiTextDim       = Color(0xFFB0BEC5)   // Muted text on dark panels
+val WiiTextPrimary: Color @Composable get() = NimbusTheme.colors.wiiTextPrimary
+val WiiTextSecondary: Color @Composable get() = NimbusTheme.colors.wiiTextSecondary
+val WiiTextLight: Color @Composable get() = NimbusTheme.colors.wiiTextLight
+val WiiTextDim: Color @Composable get() = NimbusTheme.colors.wiiTextDim
 
 // Status colours
 val WiiGreen         = Color(0xFF4CAF50)
@@ -54,8 +56,8 @@ val KawaiiPeach      = Color(0xFFFFAB76)   // Warm orange-peach
 val KawaiiSky        = Color(0xFF74CCFF)   // Light sky accent
 
 // Gradients (stored as start/end pairs for convenience)
-val GradWiiBlue      = listOf(WiiBlue, WiiBlueLight)
-val GradNavy         = listOf(WiiNavy, WiiNavyMid)
+val GradWiiBlue: List<Color> @Composable get() = listOf(WiiBlue, WiiBlueLight)
+val GradNavy: List<Color> @Composable get() = listOf(WiiNavy, WiiNavyMid)
 val GradGold         = listOf(Color(0xFFFFF9C4), Color(0xFFFBC02D))
 val GradMint         = listOf(Color(0xFFB3F0E0), KawaiiMint)
 val GradPink         = listOf(Color(0xFFFFDDE6), KawaiiPink)

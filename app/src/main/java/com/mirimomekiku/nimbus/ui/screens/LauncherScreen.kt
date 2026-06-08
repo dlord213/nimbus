@@ -36,17 +36,40 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Rocket
+import androidx.compose.material.icons.rounded.SentimentSatisfied
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.WbCloudy
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -62,53 +85,51 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.mirimomekiku.nimbus.core.data.model.ControllerLayoutSetting
 import com.mirimomekiku.nimbus.core.data.model.DrawerStyleSetting
 import com.mirimomekiku.nimbus.core.data.model.IconShapeSetting
 import com.mirimomekiku.nimbus.core.data.model.LauncherSettings
 import com.mirimomekiku.nimbus.core.input.triggerNavigationVibration
+import com.mirimomekiku.nimbus.data.local.CollectionFolderEntity
 import com.mirimomekiku.nimbus.domain.model.GameApp
 import com.mirimomekiku.nimbus.presentation.LauncherViewModel
 import com.mirimomekiku.nimbus.ui.components.AppImportDialog
 import com.mirimomekiku.nimbus.ui.components.ControllerInputLegend
-import com.mirimomekiku.nimbus.ui.components.GameItemContainer
-import com.mirimomekiku.nimbus.ui.components.getLauncherShape
-import com.mirimomekiku.nimbus.ui.components.glossyPlasticEffect
 import com.mirimomekiku.nimbus.ui.components.FolderCard
 import com.mirimomekiku.nimbus.ui.components.FolderDetailBottomSheet
+import com.mirimomekiku.nimbus.ui.components.GameItemContainer
 import com.mirimomekiku.nimbus.ui.components.TopShelfComponent
-import com.mirimomekiku.nimbus.data.local.CollectionFolderEntity
+import com.mirimomekiku.nimbus.ui.components.getLauncherShape
+import com.mirimomekiku.nimbus.ui.components.glossyPlasticEffect
 import com.mirimomekiku.nimbus.ui.theme.TechnoPureWhite
 import com.mirimomekiku.nimbus.ui.theme.TechnoShadow
 import com.mirimomekiku.nimbus.ui.theme.TechnoSkyAccent
 import com.mirimomekiku.nimbus.ui.theme.TechnoSlateText
-import com.mirimomekiku.nimbus.ui.theme.TechnoWhiteShell
 import com.mirimomekiku.nimbus.ui.theme.WiiBlue
 import com.mirimomekiku.nimbus.ui.theme.WiiBlueLight
-import com.mirimomekiku.nimbus.ui.theme.WiiNavy
-import com.mirimomekiku.nimbus.ui.theme.WiiNavyMid
-import com.mirimomekiku.nimbus.ui.theme.WiiNavyCard
 import com.mirimomekiku.nimbus.ui.theme.WiiCardBorder
+import com.mirimomekiku.nimbus.ui.theme.WiiNavy
+import com.mirimomekiku.nimbus.ui.theme.WiiNavyCard
+import com.mirimomekiku.nimbus.ui.theme.WiiNavyMid
+import com.mirimomekiku.nimbus.ui.theme.WiiTextDim
+import com.mirimomekiku.nimbus.ui.theme.WiiTextLight
 import com.mirimomekiku.nimbus.ui.theme.WiiTextPrimary
 import com.mirimomekiku.nimbus.ui.theme.WiiTextSecondary
-import com.mirimomekiku.nimbus.ui.theme.WiiTextLight
-import com.mirimomekiku.nimbus.ui.theme.WiiTextDim
-import androidx.compose.foundation.shape.CircleShape
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 
 sealed interface GridItem {
     val itemId: String
@@ -157,6 +178,13 @@ fun LauncherScreen(
     var currentTime by remember { mutableStateOf("") }
     var currentDate by remember { mutableStateOf("") }
     var isWifiConnected by remember { mutableStateOf(false) }
+    var editingGameId by remember { mutableStateOf<String?>(null) }
+
+    val onLongClick: (GameApp) -> Unit = { game ->
+        if (!game.id.startsWith("sys_") && !game.id.startsWith("placeholder_")) {
+            editingGameId = game.id
+        }
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -290,7 +318,10 @@ fun LauncherScreen(
                                                         viewModel = viewModel,
                                                         showSettings = { showFullSettings = true }
                                                     )
-                                                }
+                                                },
+                                                onLongClick = { onLongClick(item.game) },
+                                                isEditing = editingGameId == item.game.id,
+                                                onExitEditMode = { editingGameId = null }
                                             )
                                         }
                                         is GridItem.Folder -> {
@@ -344,7 +375,10 @@ fun LauncherScreen(
                                                         viewModel = viewModel,
                                                         showSettings = { showFullSettings = true }
                                                     )
-                                                }
+                                                },
+                                                onLongClick = { onLongClick(item.game) },
+                                                isEditing = editingGameId == item.game.id,
+                                                onExitEditMode = { editingGameId = null }
                                             )
                                         }
                                         is GridItem.Folder -> {
@@ -396,7 +430,10 @@ fun LauncherScreen(
                                                         viewModel = viewModel,
                                                         showSettings = { showFullSettings = true }
                                                     )
-                                                }
+                                                },
+                                                onLongClick = { onLongClick(item.game) },
+                                                isEditing = editingGameId == item.game.id,
+                                                onExitEditMode = { editingGameId = null }
                                             )
                                         }
                                         is GridItem.Folder -> {
@@ -492,29 +529,46 @@ fun LauncherScreen(
                         ) {
                             val activeProfile by viewModel.activeProfile.collectAsState()
                             WiiBottomButton(onClick = { showProfileScreen = true }, viewModel = viewModel, modifier = Modifier.size(44.dp)) {
-                                val (emoji, bg) = when (activeProfile?.localAvatarPreset) {
-                                    "preset_1" -> Pair("👨‍🚀", Color(0xFF00ACC1))
-                                    "preset_2" -> Pair("🧙‍♂️", Color(0xFF5E35B1))
-                                    "preset_3" -> Pair("🛸", Color(0xFF43A047))
-                                    "preset_4" -> Pair("🐱", Color(0xFFFB8C00))
-                                    "preset_5" -> Pair("🦊", Color(0xFFE53935))
-                                    "preset_6" -> Pair("🌟", Color(0xFFFDD835))
-                                    else -> Pair("👤", WiiBlue)
+                                val (icon, bg) = when (activeProfile?.localAvatarPreset) {
+                                    "preset_1" -> Pair(Icons.Rounded.Rocket, Color(0xFF00ACC1))
+                                    "preset_2" -> Pair(Icons.Rounded.AutoFixHigh, Color(0xFF5E35B1))
+                                    "preset_3" -> Pair(Icons.Rounded.Public, Color(0xFF43A047))
+                                    "preset_4" -> Pair(Icons.Rounded.Pets, Color(0xFFFB8C00))
+                                    "preset_5" -> Pair(Icons.Rounded.SentimentSatisfied, Color(0xFFE53935))
+                                    "preset_6" -> Pair(Icons.Rounded.Star, Color(0xFFFDD835))
+                                    else -> Pair(Icons.Rounded.Person, WiiBlue)
                                 }
                                 Box(
                                     modifier = Modifier.size(32.dp).background(bg, CircleShape),
                                     contentAlignment = Alignment.Center
-                                ) { Text(emoji, fontSize = 16.sp) }
+                                ) {
+                                    Icon(
+                                        imageVector = icon,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                             WiiBottomButton(onClick = { showFullSettings = true }, viewModel = viewModel, modifier = Modifier.size(44.dp)) {
-                                Text("⚙️", fontSize = 16.sp)
+                                Icon(
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = null,
+                                    tint = WiiTextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                             WiiBottomButton(
                                 onClick = { viewModel.toggleDarkMode() },
                                 viewModel = viewModel,
                                 modifier = Modifier.size(44.dp)
                             ) {
-                                Text(if (settings.darkMode) "☀️" else "🌙", fontSize = 16.sp)
+                                Icon(
+                                    imageVector = if (settings.darkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                    contentDescription = null,
+                                    tint = WiiTextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                             WiiBottomButton(
                                 onClick = {
@@ -529,7 +583,14 @@ fun LauncherScreen(
                                 },
                                 viewModel = viewModel,
                                 modifier = Modifier.size(44.dp)
-                            ) { Text("❌", fontSize = 16.sp) }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                    contentDescription = null,
+                                    tint = WiiTextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.width(190.dp))
@@ -539,10 +600,11 @@ fun LauncherScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             ControllerInputLegend(layout = settings.controllerLayout)
-                            Text(
-                                text = if (isWifiConnected) "📶" else "❌",
-                                fontSize = 16.sp,
-                                color = if (isWifiConnected) WiiBlue else Color(0xFFE57373)
+                            Icon(
+                                imageVector = if (isWifiConnected) Icons.Rounded.Wifi else Icons.Rounded.WifiOff,
+                                contentDescription = null,
+                                tint = if (isWifiConnected) WiiBlue else Color(0xFFE57373),
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -563,6 +625,60 @@ fun LauncherScreen(
                         }
                     }
             )
+
+            // Edit Mode HUD
+            if (editingGameId != null) {
+                val editingGame = games.find { it.id == editingGameId }
+                if (editingGame != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.4f)),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Card(
+                            modifier = Modifier
+                                .padding(bottom = 100.dp)
+                                .width(500.dp)
+                                .shadow(16.dp, RoundedCornerShape(16.dp)),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color(0xFFFF9800).copy(alpha = 0.95f),
+                                contentColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Rearranging: ${editingGame.title}",
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "Weight: ${editingGame.displayOrderWeight}. Use D-pad (←/→ or ↑/↓) to sort. Press B or Back to finish.",
+                                        fontSize = 12.sp,
+                                        color = Color.White.copy(alpha = 0.9f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             // Quick Settings Drawer Panel
             AnimatedVisibility(
@@ -691,10 +807,34 @@ fun GameCard(
     viewModel: LauncherViewModel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    isEditing: Boolean = false,
+    onExitEditMode: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val currentShape = getLauncherShape(settings.iconShape)
+
+    val editModeKeyEvent = if (isEditing) { { keyEvent: androidx.compose.ui.input.key.KeyEvent ->
+        if (keyEvent.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+            when (keyEvent.nativeKeyEvent.keyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_UP -> {
+                    viewModel.adjustGameWeight(game.id, -1)
+                    true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    viewModel.adjustGameWeight(game.id, 1)
+                    true
+                }
+                android.view.KeyEvent.KEYCODE_BUTTON_B, android.view.KeyEvent.KEYCODE_BACK, android.view.KeyEvent.KEYCODE_BUTTON_Y -> {
+                    onExitEditMode()
+                    true
+                }
+                else -> false
+            }
+        } else {
+            false
+        }
+    } } else null
 
     GameItemContainer(
         onExecuteLaunch = onClick,
@@ -702,7 +842,8 @@ fun GameCard(
             if (settings.audioEnabled) viewModel.audioManager.playHoverSound()
             triggerNavigationVibration(context, settings.vibrateEnabled)
         },
-        onLongClick = onLongClick
+        onLongClick = onLongClick,
+        onKeyEvent = editModeKeyEvent
     ) { isFocused ->
         val scale by animateFloatAsState(
             targetValue = if (isFocused) 1.12f else 1.0f,
@@ -713,7 +854,19 @@ fun GameCard(
             label = "CardScale"
         )
 
-        val borderStroke = if (isFocused) {
+        val borderStroke = if (isEditing) {
+            val infiniteTransition = rememberInfiniteTransition(label = "EditPulse")
+            val pulseAlpha by infiniteTransition.animateFloat(
+                initialValue = 0.5f,
+                targetValue = 1.0f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(800, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "PulseAlpha"
+            )
+            Modifier.border(3.5.dp, Color(0xFFFF9800).copy(alpha = pulseAlpha), currentShape)
+        } else if (isFocused) {
             Modifier.border(3.dp, Color(0xFF00ADEF), currentShape)
         } else {
             Modifier.border(1.5.dp, Color.White.copy(alpha = 0.9f), currentShape)
@@ -946,9 +1099,11 @@ fun MiiChannelContent() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "👥 Mii",
-            fontSize = 24.sp
+        Icon(
+            imageVector = Icons.Rounded.People,
+            contentDescription = null,
+            tint = WiiBlue,
+            modifier = Modifier.size(28.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -969,9 +1124,11 @@ fun ShopChannelContent() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = "🛍️ Shop",
-            fontSize = 24.sp
+        Icon(
+            imageVector = Icons.Rounded.ShoppingBag,
+            contentDescription = null,
+            tint = WiiBlue,
+            modifier = Modifier.size(28.dp)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -996,7 +1153,12 @@ fun WeatherChannelContent() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Text(text = "🌤️", fontSize = 24.sp)
+            Icon(
+                imageVector = Icons.Rounded.WbCloudy,
+                contentDescription = null,
+                tint = WiiBlue,
+                modifier = Modifier.size(28.dp)
+            )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = "72°F",
@@ -1021,17 +1183,44 @@ fun GameRow(
     settings: LauncherSettings,
     viewModel: LauncherViewModel,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    isEditing: Boolean = false,
+    onExitEditMode: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val currentShape = getLauncherShape(settings.iconShape)
+
+    val editModeKeyEvent = if (isEditing) { { keyEvent: androidx.compose.ui.input.key.KeyEvent ->
+        if (keyEvent.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) {
+            when (keyEvent.nativeKeyEvent.keyCode) {
+                android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_UP -> {
+                    viewModel.adjustGameWeight(game.id, -1)
+                    true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    viewModel.adjustGameWeight(game.id, 1)
+                    true
+                }
+                android.view.KeyEvent.KEYCODE_BUTTON_B, android.view.KeyEvent.KEYCODE_BACK, android.view.KeyEvent.KEYCODE_BUTTON_Y -> {
+                    onExitEditMode()
+                    true
+                }
+                else -> false
+            }
+        } else {
+            false
+        }
+    } } else null
 
     GameItemContainer(
         onExecuteLaunch = onClick,
         onFocusGained = {
             if (settings.audioEnabled) viewModel.audioManager.playHoverSound()
             triggerNavigationVibration(context, settings.vibrateEnabled)
-        }
+        },
+        onLongClick = onLongClick,
+        onKeyEvent = editModeKeyEvent
     ) { isFocused ->
         val scale by animateFloatAsState(
             targetValue = if (isFocused) 1.04f else 1.0f,
@@ -1041,12 +1230,6 @@ fun GameRow(
             ),
             label = "RowScale"
         )
-
-        val borderStroke = if (isFocused) {
-            Modifier.border(2.dp, Color(0xFF00ADEF), RoundedCornerShape(16.dp))
-        } else {
-            Modifier.border(1.dp, TechnoPureWhite.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
-        }
 
         Box(
             modifier = modifier
@@ -1061,8 +1244,20 @@ fun GameRow(
                     RoundedCornerShape(16.dp)
                 )
                 .border(
-                    if (isFocused) 2.dp else 1.dp,
-                    if (isFocused) WiiBlue else WiiCardBorder,
+                    if (isEditing) 3.dp else if (isFocused) 2.dp else 1.dp,
+                    if (isEditing) {
+                        val infiniteTransition = rememberInfiniteTransition(label = "RowEditPulse")
+                        val pulseAlpha by infiniteTransition.animateFloat(
+                            initialValue = 0.5f,
+                            targetValue = 1.0f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(800, easing = LinearEasing),
+                                repeatMode = RepeatMode.Reverse
+                            ),
+                            label = "PulseAlpha"
+                        )
+                        Color(0xFFFF9800).copy(alpha = pulseAlpha)
+                    } else if (isFocused) WiiBlue else WiiCardBorder,
                     RoundedCornerShape(16.dp)
                 )
         ) {
@@ -1074,22 +1269,42 @@ fun GameRow(
             ) {
                 when {
                     game.id == "sys_disc" -> {
-                        Text(text = "💿", fontSize = 24.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.Album,
+                            contentDescription = null,
+                            tint = WiiBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(text = "Disc Channel", color = TechnoSlateText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     }
                     game.id == "sys_mii" -> {
-                        Text(text = "👥", fontSize = 24.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.People,
+                            contentDescription = null,
+                            tint = WiiBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(text = "Mii Channel", color = TechnoSlateText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     }
                     game.id == "sys_shop" -> {
-                        Text(text = "🛍️", fontSize = 24.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.ShoppingBag,
+                            contentDescription = null,
+                            tint = WiiBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(text = "Play Store", color = TechnoSlateText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     }
                     game.id == "sys_weather" -> {
-                        Text(text = "🌤️", fontSize = 24.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.WbCloudy,
+                            contentDescription = null,
+                            tint = WiiBlue,
+                            modifier = Modifier.size(24.dp)
+                        )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(text = "Forecast Channel", color = TechnoSlateText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     }
@@ -1224,7 +1439,12 @@ fun SettingsPanel(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("⚙️", fontSize = 16.sp)
+                Icon(
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = null,
+                    tint = WiiBlue,
+                    modifier = Modifier.size(18.dp)
+                )
                 Text(
                     text = "Quick Settings",
                     color = WiiTextLight,
@@ -1322,7 +1542,12 @@ fun SettingsPanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(text = "Create Collection Folder", color = TechnoSlateText, fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                    Text(text = "📁 +", color = TechnoSkyAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Icon(
+                        imageVector = Icons.Rounded.CreateNewFolder,
+                        contentDescription = "Create Folder",
+                        tint = TechnoSkyAccent,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 
@@ -1340,7 +1565,18 @@ fun SettingsPanel(
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("✕  Close", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Close",
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text("Close", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
                 }
             }
         }
@@ -1420,7 +1656,12 @@ fun FolderRow(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "📁", fontSize = 24.sp)
+                Icon(
+                    imageVector = Icons.Rounded.Folder,
+                    contentDescription = null,
+                    tint = WiiBlue,
+                    modifier = Modifier.size(24.dp)
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

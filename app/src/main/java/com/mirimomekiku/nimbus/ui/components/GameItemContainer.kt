@@ -37,6 +37,7 @@ fun GameItemContainer(
     onExecuteLaunch: () -> Unit,
     onFocusGained: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
+    onKeyEvent: ((androidx.compose.ui.input.key.KeyEvent) -> Boolean)? = null,
     content: @Composable (Boolean) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -79,7 +80,9 @@ fun GameItemContainer(
             )
             .focusable()
             .onKeyEvent { keyEvent ->
-                if (keyEvent.type == KeyEventType.KeyDown &&
+                if (onKeyEvent != null && onKeyEvent(keyEvent)) {
+                    true
+                } else if (keyEvent.type == KeyEventType.KeyDown &&
                     (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_A
                             || keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER)
                 ) {

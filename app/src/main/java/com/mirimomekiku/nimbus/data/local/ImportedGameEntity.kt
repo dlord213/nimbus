@@ -12,5 +12,6 @@ data class ImportedGameEntity(
     val isEmulatorShortcut: Boolean = false,
     val targetEmulatorPackage: String? = null,
     val romFilePath: String? = null, // Path parameters directly parsed for deep-linked ISO targets
-    val addedTimestamp: Long
+    val addedTimestamp: Long,
+    val displayOrderWeight: Int = 0
 )

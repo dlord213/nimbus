@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.mirimomekiku.nimbus.core.data.model.ControllerLayoutSetting
 import com.mirimomekiku.nimbus.core.data.model.DrawerStyleSetting
 import com.mirimomekiku.nimbus.core.data.model.IconShapeSetting
+import com.mirimomekiku.nimbus.core.data.model.ColorPackSetting
 import com.mirimomekiku.nimbus.core.data.model.LauncherSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -38,6 +39,7 @@ class PreferencesRepository @Inject constructor(
         val DEFAULT_PROFILE_ID = stringPreferencesKey("default_profile_id")
         val FAVORITES = stringSetPreferencesKey("favorite_game_ids")
         val DARK_MODE  = booleanPreferencesKey("dark_mode")
+        val COLOR_PACK = stringPreferencesKey("color_pack")
     }
 
     val launcherSettingsFlow: Flow<LauncherSettings> = context.dataStore.data.map { preferences ->
@@ -71,6 +73,13 @@ class PreferencesRepository @Inject constructor(
         val defaultProfileId = preferences[PreferencesKeys.DEFAULT_PROFILE_ID]
         val favoriteGameIds = preferences[PreferencesKeys.FAVORITES] ?: emptySet()
         val darkMode = preferences[PreferencesKeys.DARK_MODE] ?: false
+        val colorPack = try {
+            ColorPackSetting.valueOf(
+                preferences[PreferencesKeys.COLOR_PACK] ?: ColorPackSetting.TECHNO_ZEN.name
+            )
+        } catch (e: Exception) {
+            ColorPackSetting.TECHNO_ZEN
+        }
 
         LauncherSettings(
             iconShape = iconShape,
@@ -84,7 +93,8 @@ class PreferencesRepository @Inject constructor(
             isOnboardingCompleted = isOnboardingCompleted,
             defaultProfileId = defaultProfileId,
             favoriteGameIds = favoriteGameIds,
-            darkMode = darkMode
+            darkMode = darkMode,
+            colorPack = colorPack
         )
     }
 
@@ -167,6 +177,13 @@ class PreferencesRepository @Inject constructor(
     suspend fun updateDarkMode(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.DARK_MODE] = enabled
+        }
+    }
+
+    suspend fun updateColorPack(setting: ColorPackSetting) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.COLOR_PACK] = setting.name
+            preferences[PreferencesKeys.DARK_MODE] = (setting == ColorPackSetting.MIDNIGHT_SLATE)
         }
     }
 }

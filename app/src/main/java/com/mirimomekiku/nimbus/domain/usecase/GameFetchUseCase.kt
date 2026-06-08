@@ -47,6 +47,7 @@ class GameFetchUseCase @Inject constructor(
     fun execute(): Flow<List<GameApp>> {
         return importDao.getAllImportedGames().map { importedEntities ->
             val resultList = mutableListOf<GameApp>()
+            val importedPackages = importedEntities.filter { !it.isEmulatorShortcut }.map { it.packageName }.toSet()
 
             // 1. Gather all system flagged games and emulators
             val allApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
@@ -59,7 +60,7 @@ class GameFetchUseCase @Inject constructor(
                         || ((appInfo.flags and ApplicationInfo.FLAG_IS_GAME) != 0))
                 val isEmulator = isEmulatorPackage(appInfo.packageName, label)
 
-                if (isSystemGame || isEmulator) {
+                if ((isSystemGame || isEmulator) && !importedPackages.contains(appInfo.packageName)) {
                     resultList.add(
                         GameApp(
                             id = appInfo.packageName,
@@ -67,7 +68,8 @@ class GameFetchUseCase @Inject constructor(
                             packageName = appInfo.packageName,
                             icon = appInfo.loadIcon(packageManager),
                             isSystemFlaggedGame = isSystemGame,
-                            isAutoDetectedEmulator = isEmulator
+                            isAutoDetectedEmulator = isEmulator,
+                            displayOrderWeight = 0
                         )
                     )
                 }
@@ -75,11 +77,10 @@ class GameFetchUseCase @Inject constructor(
 
             // 2. Map all Room database entities
             importedEntities.forEach { entity ->
-                // Avoid duplicating if system game was also added to imported table
-                if (resultList.any { it.packageName == entity.packageName && !entity.isEmulatorShortcut }) {
+                // Avoid duplicating
+                if (resultList.any { it.id == entity.id }) {
                     return@forEach
                 }
-
                 val icon: Drawable = if (!entity.customIconPath.isNullOrEmpty() && File(entity.customIconPath).exists()) {
                     try {
                         Drawable.createFromPath(entity.customIconPath) ?: packageManager.getDefaultActivityIcon()
@@ -116,12 +117,16 @@ class GameFetchUseCase @Inject constructor(
                         isEmulatorShortcut = entity.isEmulatorShortcut,
                         targetEmulatorPackage = entity.targetEmulatorPackage,
                         romFilePath = entity.romFilePath,
-                        customIconPath = entity.customIconPath
+                        customIconPath = entity.customIconPath,
+                        displayOrderWeight = entity.displayOrderWeight
                     )
                 )
             }
 
-            resultList.sortedBy { it.title }
+            resultList.sortedWith(
+                compareBy<GameApp> { it.displayOrderWeight }
+                    .thenBy { it.title }
+            )
         }.flowOn(Dispatchers.IO)
     }
 }

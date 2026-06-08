@@ -27,11 +27,14 @@ import androidx.compose.ui.unit.sp
 import com.mirimomekiku.nimbus.core.data.model.ControllerLayoutSetting
 import com.mirimomekiku.nimbus.core.data.model.DrawerStyleSetting
 import com.mirimomekiku.nimbus.core.data.model.IconShapeSetting
+import com.mirimomekiku.nimbus.core.data.model.ColorPackSetting
 import com.mirimomekiku.nimbus.core.input.triggerNavigationVibration
 import com.mirimomekiku.nimbus.presentation.LauncherViewModel
 import com.mirimomekiku.nimbus.ui.components.GameItemContainer
 import com.mirimomekiku.nimbus.ui.components.WiiUBottomSheet
 import com.mirimomekiku.nimbus.ui.theme.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -40,7 +43,7 @@ import java.time.format.DateTimeFormatter
 // Enums
 // ─────────────────────────────────────────────────────────────────────────────
 enum class SettingsTab { SYSTEM, INTERFACE, AUDIO_HAPTICS, ABOUT }
-enum class BottomSheetType { ICON_SHAPE, DRAWER_STYLE, CONTROLLER_LAYOUT, UI_SCALE }
+enum class BottomSheetType { ICON_SHAPE, DRAWER_STYLE, CONTROLLER_LAYOUT, UI_SCALE, COLOR_PACK }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Screen
@@ -112,7 +115,14 @@ fun SystemSettingsScreen(
                                 .size(30.dp)
                                 .background(Color.White.copy(alpha = 0.25f), CircleShape),
                             contentAlignment = Alignment.Center
-                        ) { Text("⚙️", fontSize = 14.sp) }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Settings,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                         Text(
                             text = "System Settings",
                             color = Color.White,
@@ -130,9 +140,11 @@ fun SystemSettingsScreen(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
-                            text = if (isWifiConnected) "📶" else "❌",
-                            fontSize = 16.sp
+                        Icon(
+                            imageVector = if (isWifiConnected) Icons.Rounded.Wifi else Icons.Rounded.WifiOff,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -164,28 +176,28 @@ fun SystemSettingsScreen(
 
                     SettingsTabButton(
                         label = "System Options",
-                        emoji = "💾",
+                        icon = Icons.Rounded.Storage,
                         isSelected = selectedTab == SettingsTab.SYSTEM,
                         onClick = { selectedTab = SettingsTab.SYSTEM },
                         viewModel = viewModel
                     )
                     SettingsTabButton(
                         label = "Interface & Layout",
-                        emoji = "🎨",
+                        icon = Icons.Rounded.Palette,
                         isSelected = selectedTab == SettingsTab.INTERFACE,
                         onClick = { selectedTab = SettingsTab.INTERFACE },
                         viewModel = viewModel
                     )
                     SettingsTabButton(
                         label = "Audio & Haptics",
-                        emoji = "🔊",
+                        icon = Icons.Rounded.VolumeUp,
                         isSelected = selectedTab == SettingsTab.AUDIO_HAPTICS,
                         onClick = { selectedTab = SettingsTab.AUDIO_HAPTICS },
                         viewModel = viewModel
                     )
                     SettingsTabButton(
                         label = "About Launcher",
-                        emoji = "ℹ️",
+                        icon = Icons.Rounded.Info,
                         isSelected = selectedTab == SettingsTab.ABOUT,
                         onClick = { selectedTab = SettingsTab.ABOUT },
                         viewModel = viewModel
@@ -194,7 +206,7 @@ fun SystemSettingsScreen(
                     Spacer(modifier = Modifier.weight(1f))
 
                     // Back button
-                    WiiNavButton(label = "🏠  Menu", onClick = onBack, viewModel = viewModel)
+                    WiiNavButton(label = "Menu", icon = Icons.Rounded.Home, onClick = onBack, viewModel = viewModel)
                 }
 
                 // Right content area — animated crossfade between tabs
@@ -266,6 +278,17 @@ fun SystemSettingsScreen(
                 onItemClick = { viewModel.updateUiScale(it); activeBottomSheetType = null },
                 onCloseSheet = { activeBottomSheetType = null }
             )
+            BottomSheetType.COLOR_PACK -> WiiUBottomSheet(
+                sheetTitle = "Choose Color Pack",
+                itemsList = ColorPackSetting.values().toList(),
+                itemLabel = { pack -> when (pack) {
+                    ColorPackSetting.TECHNO_ZEN -> "Techno-Zen White"
+                    ColorPackSetting.AERO_TURQUOISE -> "Aero Turquoise"
+                    ColorPackSetting.MIDNIGHT_SLATE -> "Midnight Slate"
+                }},
+                onItemClick = { viewModel.updateColorPack(it); activeBottomSheetType = null },
+                onCloseSheet = { activeBottomSheetType = null }
+            )
             null -> {}
         }
     }
@@ -278,13 +301,13 @@ fun SystemSettingsScreen(
 @Composable
 private fun SystemTab(onOpenImport: () -> Unit, viewModel: LauncherViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SectionHeader(title = "System Management", emoji = "💾")
+        SectionHeader(title = "System Management", icon = Icons.Rounded.Storage)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SettingsCard("Import Apps", "Manage whitelisted apps", "✉️", onOpenImport, viewModel, Modifier.weight(1f))
-            SettingsCard("ROM Setup", "Configure emulator shortcuts", "🎮", onOpenImport, viewModel, Modifier.weight(1f))
+            SettingsCard("Import Apps", "Manage whitelisted apps", Icons.Rounded.Mail, onOpenImport, viewModel, Modifier.weight(1f))
+            SettingsCard("ROM Setup", "Configure emulator shortcuts", Icons.Rounded.SportsEsports, onOpenImport, viewModel, Modifier.weight(1f))
         }
         InfoCard(
             title = "Storage & Database",
@@ -300,14 +323,14 @@ private fun InterfaceTab(
     viewModel: LauncherViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SectionHeader(title = "Interface & Layout", emoji = "🎨")
+        SectionHeader(title = "Interface & Layout", icon = Icons.Rounded.Palette)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            SettingsCard("Icon Shape",        settings.iconShape.name,               "📐", { onOpenSheet(BottomSheetType.ICON_SHAPE) },        viewModel, Modifier.weight(1f))
-            SettingsCard("Drawer Style",      settings.drawerStyle.name,             "📱", { onOpenSheet(BottomSheetType.DRAWER_STYLE) },      viewModel, Modifier.weight(1f))
-            SettingsCard("Controller Layout", settings.controllerLayout.name,        "🎮", { onOpenSheet(BottomSheetType.CONTROLLER_LAYOUT) }, viewModel, Modifier.weight(1f))
+            SettingsCard("Icon Shape",        settings.iconShape.name,               Icons.Rounded.Layers, { onOpenSheet(BottomSheetType.ICON_SHAPE) },        viewModel, Modifier.weight(1f))
+            SettingsCard("Drawer Style",      settings.drawerStyle.name,             Icons.Rounded.GridView, { onOpenSheet(BottomSheetType.DRAWER_STYLE) },      viewModel, Modifier.weight(1f))
+            SettingsCard("Controller Layout", settings.controllerLayout.name,        Icons.Rounded.SportsEsports, { onOpenSheet(BottomSheetType.CONTROLLER_LAYOUT) }, viewModel, Modifier.weight(1f))
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -317,9 +340,15 @@ private fun InterfaceTab(
                 0.8f -> "Small (80%)"; 1.0f -> "Default (100%)"; 1.2f -> "Large (120%)"; 1.4f -> "Extra Large (140%)"
                 else -> "${(settings.uiScale * 100).toInt()}%"
             }
-            SettingsCard("UI Scale",    scaleLabel,                           "🔍", { onOpenSheet(BottomSheetType.UI_SCALE) }, viewModel, Modifier.weight(1f))
-            SettingsCard("Dark Mode",   if (settings.darkMode) "ON" else "OFF", "🌙", { viewModel.toggleDarkMode() },           viewModel, Modifier.weight(1f))
-            Spacer(modifier = Modifier.weight(1f))
+            SettingsCard("UI Scale",    scaleLabel,                           Icons.Rounded.Search, { onOpenSheet(BottomSheetType.UI_SCALE) }, viewModel, Modifier.weight(1f))
+            
+            val packLabel = when (settings.colorPack) {
+                ColorPackSetting.TECHNO_ZEN -> "Techno-Zen White"
+                ColorPackSetting.AERO_TURQUOISE -> "Aero Turquoise"
+                ColorPackSetting.MIDNIGHT_SLATE -> "Midnight Slate"
+            }
+            SettingsCard("Color Pack",  packLabel,                            Icons.Rounded.Palette, { onOpenSheet(BottomSheetType.COLOR_PACK) }, viewModel, Modifier.weight(1f))
+            SettingsCard("Dark Mode",   if (settings.darkMode) "ON" else "OFF", Icons.Rounded.DarkMode, { viewModel.toggleDarkMode() },           viewModel, Modifier.weight(1f))
         }
     }
 }
@@ -330,7 +359,7 @@ private fun AudioTab(
     viewModel: LauncherViewModel
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SectionHeader(title = "Audio & Haptics", emoji = "🔊")
+        SectionHeader(title = "Audio & Haptics", icon = Icons.Rounded.VolumeUp)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -338,7 +367,7 @@ private fun AudioTab(
             SettingsCard(
                 title = "Ambient Sound",
                 subtitle = if (settings.audioEnabled) "ENABLED" else "DISABLED",
-                icon = "🔊",
+                icon = Icons.Rounded.VolumeUp,
                 onClick = { viewModel.updateAudioEnabled(!settings.audioEnabled) },
                 viewModel = viewModel,
                 modifier = Modifier.weight(1f)
@@ -346,7 +375,7 @@ private fun AudioTab(
             SettingsCard(
                 title = "Haptic Vibration",
                 subtitle = if (settings.vibrateEnabled) "ENABLED" else "DISABLED",
-                icon = "📳",
+                icon = Icons.Rounded.Vibration,
                 onClick = { viewModel.updateVibrateEnabled(!settings.vibrateEnabled) },
                 viewModel = viewModel,
                 modifier = Modifier.weight(1f)
@@ -377,7 +406,14 @@ private fun AboutTab() {
                 )
                 .border(2.dp, WiiBlue.copy(alpha = 0.3f), CircleShape),
             contentAlignment = Alignment.Center
-        ) { Text("🌀", fontSize = 48.sp) }
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Explore,
+                contentDescription = null,
+                tint = WiiBlue,
+                modifier = Modifier.size(44.dp)
+            )
+        }
         Text(
             text = "Nimbus Launcher",
             color = WiiTextPrimary,
@@ -413,7 +449,7 @@ private fun AboutTab() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun SectionHeader(title: String, emoji: String) {
+private fun SectionHeader(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -424,7 +460,12 @@ private fun SectionHeader(title: String, emoji: String) {
                 .height(22.dp)
                 .background(WiiBlue, RoundedCornerShape(2.dp))
         )
-        Text(emoji, fontSize = 18.sp)
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = WiiBlue,
+            modifier = Modifier.size(20.dp)
+        )
         Text(
             text = title,
             color = WiiTextPrimary,
@@ -456,7 +497,7 @@ private fun InfoCard(title: String, body: String) {
 @Composable
 fun SettingsTabButton(
     label: String,
-    emoji: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     isSelected: Boolean,
     onClick: () -> Unit,
     viewModel: LauncherViewModel
@@ -490,7 +531,12 @@ fun SettingsTabButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(text = emoji, fontSize = 14.sp)
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (isSelected) Color.White else WiiTextDim,
+                modifier = Modifier.size(16.dp)
+            )
             Text(
                 text = label,
                 color = if (isSelected) Color.White else WiiTextDim,
@@ -505,7 +551,7 @@ fun SettingsTabButton(
 fun SettingsCard(
     title: String,
     subtitle: String,
-    icon: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
     viewModel: LauncherViewModel,
     modifier: Modifier = Modifier
@@ -566,7 +612,12 @@ fun SettingsCard(
                         .border(1.dp, WiiBlue.copy(alpha = 0.25f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = icon, fontSize = 18.sp)
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = WiiBlue,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -587,7 +638,12 @@ fun SettingsCard(
 }
 
 @Composable
-fun WiiNavButton(label: String, onClick: () -> Unit, viewModel: LauncherViewModel) {
+fun WiiNavButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    viewModel: LauncherViewModel
+) {
     val context = LocalContext.current
     val settings = viewModel.settings.collectAsState().value
     GameItemContainer(
@@ -609,12 +665,23 @@ fun WiiNavButton(label: String, onClick: () -> Unit, viewModel: LauncherViewMode
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = label,
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = label,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+            }
         }
     }
 }

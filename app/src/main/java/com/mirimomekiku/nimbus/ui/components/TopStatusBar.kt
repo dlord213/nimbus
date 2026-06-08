@@ -9,13 +9,31 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.Cyclone
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -86,7 +104,12 @@ fun TopStatusBar(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(text = "🌀", fontSize = 14.sp)
+            Icon(
+                imageVector = Icons.Rounded.Cyclone,
+                contentDescription = null,
+                tint = WiiBlue,
+                modifier = Modifier.size(16.dp)
+            )
             Text(
                 text = "NIMBUS",
                 color = Color.White,
@@ -103,7 +126,7 @@ fun TopStatusBar(modifier: Modifier = Modifier) {
         ) {
             // Wi-Fi pill
             StatusPill(
-                text = if (isWifiConnected) "📶" else "❌",
+                icon = if (isWifiConnected) Icons.Rounded.Wifi else Icons.Rounded.WifiOff,
                 tint = if (isWifiConnected) WiiBlue else Color(0xFFE57373)
             )
 
@@ -113,7 +136,15 @@ fun TopStatusBar(modifier: Modifier = Modifier) {
                 batteryPercent > 20 -> Color(0xFFFFB300)
                 else               -> Color(0xFFE53935)
             }
-            StatusPill(text = "🔋 $batteryPercent%", tint = batteryColor)
+            val batteryIcon = when {
+                batteryPercent > 20 -> Icons.Rounded.BatteryFull
+                else               -> Icons.Rounded.BatteryAlert
+            }
+            StatusPill(
+                icon = batteryIcon,
+                text = "$batteryPercent%",
+                tint = batteryColor
+            )
 
             // Clock (blue accent)
             Text(
@@ -127,18 +158,35 @@ fun TopStatusBar(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StatusPill(text: String, tint: Color) {
+private fun StatusPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    text: String? = null,
+    tint: Color
+) {
     Box(
         modifier = Modifier
             .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
             .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     ) {
-        Text(
-            text = text,
-            color = tint,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(12.dp)
+            )
+            if (text != null) {
+                Text(
+                    text = text,
+                    color = tint,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }

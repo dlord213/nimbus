@@ -3,6 +3,7 @@ package com.mirimomekiku.nimbus.core.data.model
 enum class IconShapeSetting { ROUNDED, SQUARE, SQUIRCLE }
 enum class DrawerStyleSetting { GRID, LIST, CAROUSEL }
 enum class ControllerLayoutSetting { XBOX, PLAYSTATION, SWITCH }
+enum class ColorPackSetting { TECHNO_ZEN, AERO_TURQUOISE, MIDNIGHT_SLATE }
 
 data class LauncherSettings(
     val iconShape: IconShapeSetting,
@@ -16,5 +17,6 @@ data class LauncherSettings(
     val isOnboardingCompleted: Boolean = false,
     val defaultProfileId: String? = null,
     val favoriteGameIds: Set<String> = emptySet(),
-    val darkMode: Boolean = false // Toggles between light Wii U and dark GamePad theme
+    val darkMode: Boolean = false, // Toggles between light Wii U and dark GamePad theme
+    val colorPack: ColorPackSetting = ColorPackSetting.TECHNO_ZEN
 )
